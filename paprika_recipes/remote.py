@@ -8,7 +8,7 @@ from urllib3.util.retry import Retry
 from .cache import Cache, NullCache
 from .exceptions import PaprikaError, RequestError
 from .recipe import BaseRecipe
-from .types import RecipeManager, RemoteRecipeIdentifier
+from .types import Nutrition, RecipeManager, RemoteRecipeIdentifier
 from .user_agent import detect_user_agent
 
 
@@ -20,6 +20,15 @@ class RemoteRecipe(BaseRecipe):
     on_grocery_list: Optional[str] = None
     photo_url: Optional[str] = None
     scale: Optional[str] = None
+    # Fields added by Paprika 4; these must round-trip or uploads erase them.
+    cookbook_uid: Optional[str] = None
+    metadata_version: Optional[int] = None
+    nutrition: Optional[Nutrition] = None
+    prep_minutes: Optional[int] = None
+    cook_minutes: Optional[int] = None
+    total_minutes: Optional[int] = None
+    servings_min: Optional[int] = None
+    servings_max: Optional[int] = None
 
 
 class Remote(RecipeManager):
