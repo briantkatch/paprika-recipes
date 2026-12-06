@@ -7,6 +7,7 @@ from urllib3.util.retry import Retry
 
 from .cache import Cache, NullCache
 from .exceptions import PaprikaError, RequestError
+from .nutrition import format_nutritional_info
 from .recipe import BaseRecipe
 from .types import Nutrition, RecipeManager, RemoteRecipeIdentifier
 from .user_agent import detect_user_agent
@@ -29,6 +30,16 @@ class RemoteRecipe(BaseRecipe):
     total_minutes: Optional[int] = None
     servings_min: Optional[int] = None
     servings_max: Optional[int] = None
+
+    def update_nutritional_info(self):
+        """Regenerate the text nutrition field from the structured nutrition.
+
+        Leaves the text untouched when there is no structured nutrition.
+        """
+        if self.nutrition:
+            self.nutritional_info = format_nutritional_info(
+                self.nutrition, self.servings
+            )
 
 
 class Remote(RecipeManager):
