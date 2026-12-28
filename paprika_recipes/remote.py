@@ -30,6 +30,8 @@ class RemoteRecipe(BaseRecipe):
     total_minutes: Optional[int] = None
     servings_min: Optional[int] = None
     servings_max: Optional[int] = None
+    # Sent by the Paprika 4 app on upload (v3 API); not returned by GET.
+    deleted: bool = False
 
     def update_nutritional_info(self):
         """Regenerate the text nutrition field from the structured nutrition.
@@ -98,7 +100,7 @@ class Remote(RecipeManager):
             data = self._cache.read_from_cache(id, hash)
 
         if not data:
-            recipe_response = self._request("get", f"/api/v2/sync/recipe/{id}/")
+            recipe_response = self._request("get", f"/api/v3/sync/recipe/{id}/")
 
             data = recipe_response.json().get("result", {})
 
@@ -121,7 +123,7 @@ class Remote(RecipeManager):
 
         self._request(
             "post",
-            f"/api/v2/sync/recipe/{recipe.uid}/",
+            f"/api/v3/sync/recipe/{recipe.uid}/",
             files={"data": recipe.as_paprikarecipe()},
         )
 
@@ -131,7 +133,7 @@ class Remote(RecipeManager):
         return self.upload_recipe(recipe)
 
     def _get_remote_recipe_identifiers(self) -> List[RemoteRecipeIdentifier]:
-        recipes = self._request("get", "/api/v2/sync/recipes/")
+        recipes = self._request("get", "/api/v3/sync/recipes/")
 
         return [
             RemoteRecipeIdentifier(**recipe)
@@ -190,7 +192,7 @@ class Remote(RecipeManager):
 
     def notify(self):
         """Asks the API to notify recipe apps that changes have occurred."""
-        self._request("post", "/api/v2/sync/notify/")
+        self._request("post", "/api/v3/sync/notify/")
 
     def __str__(self):
         return f"Remote Paprika Recipes ({self.count()} recipes)"
